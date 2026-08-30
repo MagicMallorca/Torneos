@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magic Mallorca · Emparejamientos EDH</title>
+<style>
+  :root{
+    --bg:#0f0d16;
+    --bg2:#171320;
+    --panel:#1d1829;
+    --panel2:#241d33;
+    --border:#332a48;
+    --gold:#d4af5a;
+    --gold-dim:#8a7038;
+    --purple:#8b5cf6;
+    --green:#4ade80;
+    --red:#f87171;
+    --text:#eee6f5;
+    --text-dim:#a89bc2;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(circle at top,#1a1526,var(--bg) 60%);
+    color:var(--text);
+    min-height:100vh;
+  }
+  header{
+    padding:22px 20px 14px;
+    text-align:center;
+    border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,#1c1628,transparent);
+  }
+  header h1{
+    margin:0;
+    font-size:1.5rem;
+    letter-spacing:.5px;
+    background:linear-gradient(90deg,var(--gold),#f2d98a);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header p{margin:4px 0 0;color:var(--text-dim);font-size:.85rem;}
+
+  nav.tabs{
+    display:flex;
+    gap:6px;
+    justify-content:center;
+    flex-wrap:wrap;
+    padding:14px 10px;
+    border-bottom:1px solid var(--border);
+  }
+  nav.tabs button{
+    background:var(--panel);
+    color:var(--text-dim);
+    border:1px solid var(--border);
+    padding:8px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    font-size:.85rem;
+    transition:.15s;
+  }
+  nav.tabs button.active{
+    background:var(--gold);
+    color:#1a1526;
+    border-color:var(--gold);
+    font-weight:600;
+  }
+  nav.tabs button:hover:not(.active){border-color:var(--gold-dim);color:var(--text);}
+
+  main{max-width:920px;margin:0 auto;padding:18px 16px 60px;}
+  section.view{display:none;}
+  section.view.active{display:block;animation:fade .2s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:16px;
+  }
+  .card h2{margin:0 0 12px;font-size:1.05rem;color:var(--gold);}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+  input[type=text],input[type=number],textarea,select{
+    background:var(--bg2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:9px 10px;
+    border-radius:8px;
+    font-size:.9rem;
+  }
+  textarea{width:100%;min-height:90px;resize:vertical;font-family:inherit;}
+  input[type=number]{width:80px;}
+
+  button.btn{
+    background:var(--purple);
+    color:#fff;
+    border:none;
+    padding:9px 16px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:.88rem;
+    font-weight:600;
+    transition:.15s;
+  }
+  button.btn:hover{filter:brightness(1.12);}
+  button.btn.secondary{background:var(--panel2);border:1px solid var(--border);color:var(--text);}
+  button.btn.gold{background:var(--gold);color:#1a1526;}
+  button.btn.danger{background:transparent;border:1px solid var(--red);color:var(--red);}
+  button.btn.danger:hover{background:rgba(248,113,113,.1);}
+  button.btn:disabled{opacity:.35;cursor:not-allowed;}
+  button.btn.small{padding:5px 10px;font-size:.78rem;}
+
+  ul.plist{list-style:none;margin:0;padding:0;}
+  ul.plist li{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 10px;border-bottom:1px solid var(--border);
+    font-size:.92rem;
+  }
+  ul.plist li:last-child{border-bottom:none;}
+  .tag{font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--text-dim);}
+  .tag.dropped{color:var(--red);border:1px solid var(--red);}
+  .tag.active{color:var(--green);border:1px solid var(--green);}
+
+  .pod{
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:12px 14px;
+    margin-bottom:12px;
+  }
+  .pod-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .pod-head b{color:var(--gold);}
+  .pod.done{border-color:var(--green);}
+  .seat{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:6px 4px;border-bottom:1px dashed var(--border);
+    font-size:.9rem;
+  }
+  .seat:last-child{border-bottom:none;}
+  .winner-badge{color:var(--green);font-weight:700;font-size:.78rem;}
+  .draw-badge{color:var(--gold);font-weight:700;font-size:.78rem;}
+
+  table{width:100%;border-collapse:collapse;font-size:.88rem;}
+  th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--border);}
+  th{color:var(--gold-dim);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.4px;}
+  tr.cutline td{border-top:2px solid var(--red);}
+  tr.you{background:rgba(212,175,90,.06);}
+
+  .muted{color:var(--text-dim);font-size:.82rem;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:600px){.grid2{grid-template-columns:1fr;}}
+  label.field{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--text-dim);}
+  .toast{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    background:var(--panel2);border:1px solid var(--gold);color:var(--text);
+    padding:9px 18px;border-radius:999px;font-size:.85rem;
+    opacity:0;pointer-events:none;transition:.25s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,-6px);}
+  #fileImport{display:none;}
+
+  #popupClock{
+    display:none;position:fixed;inset:0;background:#000;color:var(--gold);
+    align-items:center;justify-content:center;
+    font-size:14vw;font-weight:800;font-variant-numeric:tabular-nums;z-index:9999;
+  }
+  body.popup-mode{background:#000;}
+  body.popup-mode > *:not(#popupClock){display:none !important;}
+  body.popup-mode #popupClock{display:flex;}
+</style>
+</head>
+<body>
+<div id="popupClock">50:00</div>
+
+<header>
+  <h1>🃏 Magic Mallorca — Emparejamientos EDH</h1>
+  <p>Sistema suizo para Commander · mesas de 4 (reserva a 3, nunca a 5) · uso local, sin servidor</p>
+</header>
+
+<nav class="tabs">
+  <button data-view="jugadores" class="active">Jugadores</button>
+  <button data-view="ronda">Ronda actual</button>
+  <button data-view="clasificacion">Clasificación</button>
+  <button data-view="reloj">Reloj</button>
+  <button data-view="config">Configuración</button>
+</nav>
+
+<main>
+
+<!-- JUGADORES -->
+<section class="view active" id="view-jugadores">
+  <div class="card">
+    <h2>Añadir jugadores</h2>
+    <div class="row">
+      <input type="text" id="newPlayerName" placeholder="Nombre del jugador" style="flex:1;min-width:180px;">
+      <button class="btn" id="addPlayerBtn">Añadir</button>
+    </div>
+    <p class="muted">También puedes pegar varios nombres a la vez (uno por línea):</p>
+    <textarea id="bulkPlayers" placeholder="Juan&#10;María&#10;Pedro..."></textarea>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn secondary" id="bulkAddBtn">Añadir lista</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Jugadores inscritos (<span id="playerCount">0</span>)</h2>
+    <ul class="plist" id="playerList"></ul>
+  </div>
+</section>
+
+<!-- RONDA -->
+<section class="view" id="view-ronda">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;">
+      <h2 style="margin:0;">Ronda <span id="roundNumLabel">-</span></h2>
+      <div class="row">
+        <button class="btn secondary small" id="prevRoundBtn">◀</button>
+        <button class="btn secondary small" id="nextRoundBtn">▶</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button class="btn gold" id="generateRoundBtn">Generar nueva ronda</button>
+      <button class="btn danger" id="undoRoundBtn">Deshacer última ronda</button>
+    </div>
+    <p class="muted" id="roundHint"></p>
+  </div>
+
+  <div id="podsContainer"></div>
+</section>
+
+<!-- CLASIFICACION -->
+<section class="view" id="view-clasificacion">
+  <div class="card">
+    <h2>Clasificación</h2>
+    <div class="row" style="margin-bottom:10px;">
+      <label class="field">Marcar corte (Top N)
+        <input type="number" id="cutInput" min="0" placeholder="ej. 8">
+      </label>
+    </div>
+    <div style="overflow-x:auto;">
+      <table id="standingsTable">
+        <thead>
+          <tr><th>#</th><th>Jugador</th><th>Pts</th><th>V</th><th>E</th><th>D</th><th>Muertes</th><th>OWP%</th><th>OOWP%</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:8px;">Criterio de desempate: Puntos → % victorias de rivales (OWP) → nº de victorias → % victorias de rivales de tus rivales (OOWP). Los puntos por muerte ya están sumados dentro de "Pts"; la columna "Muertes" es solo para verlas por separado.</p>
+  </div>
+</section>
+
+<!-- RELOJ -->
+<section class="view" id="view-reloj">
+  <div class="card">
+    <h2>Reloj de ronda</h2>
+    <div class="row">
+      <label class="field">Minutos
+        <input type="number" id="timerMinutes" min="1" value="50" style="width:90px;">
+      </label>
+      <button class="btn gold" id="timerSetBtn">Fijar duración</button>
+    </div>
+    <div style="text-align:center;margin:22px 0;">
+      <div id="timerDisplay" style="font-size:3.4rem;font-weight:700;letter-spacing:2px;color:var(--gold);font-variant-numeric:tabular-nums;">50:00</div>
+    </div>
+    <div class="row" style="justify-content:center;">
+      <button class="btn" id="timerStartBtn">▶ Iniciar</button>
+      <button class="btn secondary" id="timerPauseBtn">⏸ Pausar</button>
+      <button class="btn danger" id="timerResetBtn">↺ Reiniciar</button>
+      <button class="btn secondary" id="timerPopupBtn">🖥 Abrir ventana flotante</button>
+    </div>
+    <p class="muted" style="margin-top:10px;text-align:center;">Abre la ventana flotante y arrástrala a la pantalla de tiempos de la tienda (con Chrome puedes ponerla a pantalla completa en ese monitor). Se mantiene sincronizada automáticamente con este reloj.</p>
+  </div>
+</section>
+
+<!-- CONFIG -->
+<section class="view" id="view-config">
+  <div class="card">
+    <h2>Puntos por posición en la mesa</h2>
+    <p class="muted" style="margin-top:0;">Se asignan al cerrar cada mesa según el puesto final de cada jugador (1º, 2º, 3º...).</p>
+    <p style="margin:10px 0 4px;font-size:.85rem;color:var(--text-dim);">Mesas de 4 jugadores</p>
+    <div class="row" id="posPts4"></div>
+    <p style="margin:14px 0 4px;font-size:.85rem;color:var(--text-dim);">Mesas de 3 jugadores</p>
+    <div class="row" id="posPts3"></div>
+  </div>
+  <div class="card">
+    <h2>Otros puntos</h2>
+    <div class="grid2">
+      <label class="field">Puntos por empate de mesa (cada jugador) <input type="number" id="cfgDraw"></label>
+      <label class="field">Puntos por bye <input type="number" id="cfgBye"></label>
+      <label class="field">Puntos por muerte (kill) <input type="number" id="cfgKill" step="0.5"></label>
+    </div>
+    <p class="muted" style="margin-top:6px;">Las muertes se registran por mesa al cerrar el resultado y se suman al total de puntos de cada jugador; también se guardan aparte en la columna "Muertes" de la clasificación.</p>
+  </div>
+  <div class="card">
+    <h2>Mesas</h2>
+    <label class="field">Cuando el número de jugadores no es múltiplo de 4, la mesa incompleta (siempre de 3, nunca de 5) se forma con:
+      <select id="cfgShortPod">
+        <option value="low">Los últimos clasificados</option>
+        <option value="high">Los primeros clasificados</option>
+      </select>
+    </label>
+    <p class="muted" style="margin-top:6px;">Nunca se crean mesas de 5. Cuando la cantidad de jugadores no se puede repartir en mesas de 4 y 3 exactas (por ejemplo, 5 jugadores en total), el sobrante recibe un <b>bye</b> esa ronda (puntos de bye) en vez de jugar una mesa de 5. El bye se reparte con prioridad a quien no lo haya tenido aún.</p>
+  </div>
+  <div class="card">
+    <h2>Datos del torneo</h2>
+    <div class="row">
+      <button class="btn secondary" id="exportBtn">⬇ Exportar torneo (.json)</button>
+      <button class="btn secondary" id="importBtn">⬆ Importar torneo (.json)</button>
+      <input type="file" id="fileImport" accept="application/json">
+      <button class="btn danger" id="resetBtn">🗑 Nuevo torneo (borrar todo)</button>
+    </div>
+    <p class="muted" style="margin-top:8px;">Los datos se guardan automáticamente en este navegador (localStorage). Para gestionar el torneo desde otro PC, exporta el .json aquí e impórtalo allí — o sube el archivo a Drive/Dropbox y sincronízalo manualmente entre rondas.</p>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================
+   ESTADO
+   ========================================================== */
+const STORAGE_KEY = 'mm_edh_swiss_v1';
+
+function defaultState(){
+  return {
+    players: [],       // {id, name, dropped}
+    rounds: [],        // {pods:[{id, playerIds:[], size, result:null|{type:'win',winnerId}|{type:'draw'}|{type:'bye'}, kills:{playerId:n}}]}
+    config: {
+      drawPts: 1, byePts: 3, killPts: 1,
+      winPts: 3, lossPts: 0, // heredado, solo por compatibilidad con torneos antiguos tipo 'win'
+      positionPoints: { 4:[3,2,1,1], 3:[3,2,1] },
+      shortPodPolicy: 'low'
+    },
+    cutN: null
+  };
+}
+
+let state = load();
+let currentRoundView = state.rounds.length ? state.rounds.length - 1 : 0;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const merged = Object.assign(defaultState(), parsed);
+    merged.config = Object.assign(defaultState().config, parsed.config||{});
+    return merged;
+  }catch(e){ return defaultState(); }
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function uid(){ return 'p' + Math.random().toString(36).slice(2,10); }
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+/* ==========================================================
+   NAVEGACIÓN DE PESTAÑAS
+   ========================================================== */
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('section.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+    if(btn.dataset.view === 'clasificacion') renderStandings();
+    if(btn.dataset.view === 'ronda') renderRound();
+  });
+});
+
+/* ==========================================================
+   JUGADORES
+   ========================================================== */
+function addPlayer(name){
+  name = name.trim();
+  if(!name) return;
+  if(state.players.some(p=>p.name.toLowerCase()===name.toLowerCase())){
+    toast('Ese nombre ya existe');
+    return;
+  }
+  state.players.push({id: uid(), name, dropped:false});
+  save(); renderPlayers();
+}
+
+document.getElementById('addPlayerBtn').addEventListener('click', ()=>{
+  const inp = document.getElementById('newPlayerName');
+  addPlayer(inp.value);
+  inp.value='';
+  inp.focus();
+});
+document.getElementById('newPlayerName').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ document.getElementById('addPlayerBtn').click(); }
+});
+document.getElementById('bulkAddBtn').addEventListener('click', ()=>{
+  const ta = document.getElementById('bulkPlayers');
+  ta.value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(addPlayer);
+  ta.value='';
+});
+
+function togglePlayerDrop(id){
+  const p = state.players.find(p=>p.id===id);
+  if(!p) return;
+  p.dropped = !p.dropped;
+  save(); renderPlayers();
+}
+function removePlayer(id){
+  const playedAny = state.rounds.some(r=>r.pods.some(pod=>pod.playerIds.includes(id)));
+  if(playedAny){
+    toast('No se puede borrar: ya ha jugado. Puedes retirarlo (drop).');
+    return;
+  }
+  state.players = state.players.filter(p=>p.id!==id);
+  save(); renderPlayers();
+}
+
+function renderPlayers(){
+  const ul = document.getElementById('playerList');
+  ul.innerHTML='';
+  state.players.forEach(p=>{
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <span>${escapeHtml(p.name)} ${p.dropped?'<span class="tag dropped">Retirado</span>':'<span class="tag active">Activo</span>'}</span>
+      <span class="row">
+        <button class="btn secondary small" onclick="togglePlayerDrop('${p.id}')">${p.dropped?'Reactivar':'Retirar'}</button>
+        <button class="btn danger small" onclick="removePlayer('${p.id}')">Borrar</button>
+      </span>`;
+    ul.appendChild(li);
+  });
+  document.getElementById('playerCount').textContent = state.players.length;
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ==========================================================
+   MOTOR DE EMPAREJAMIENTOS (SUIZO POR PODS)
+   ========================================================== */
+
+// Resuelve cómo dividir n jugadores en mesas de 4 y/o 3, SIN usar nunca mesas de 5.
+// Si n no se puede repartir exactamente en 4s y 3s (caso clásico: n=5), el sobrante
+// recibe un bye esa ronda en vez de jugar una mesa de 5.
+// Devuelve {sizes:[4,4,3,...], byeCount:n}
+function solveGroups(n){
+  if(n <= 0) return {sizes:[], byeCount:0};
+  // probamos con 0, 1, 2... byes hasta encontrar un reparto exacto en 4s/3s
+  for(let byes=0; byes<=2; byes++){
+    const r = n - byes;
+    if(r < 0) continue;
+    if(r === 0) return {sizes:[], byeCount:byes};
+    for(let b=0; b<=Math.floor(r/3); b++){
+      const rem = r - 3*b;
+      if(rem >= 0 && rem % 4 === 0){
+        const a = rem/4;
+        const sizes = [];
+        for(let i=0;i<a;i++) sizes.push(4);
+        for(let i=0;i<b;i++) sizes.push(3);
+        return {sizes, byeCount: byes};
+      }
+    }
+  }
+  // no debería llegar aquí para n>=0, pero por seguridad: todos byes
+  return {sizes:[], byeCount:n};
+}
+
+// Elige `count` ids desde un extremo de la lista ordenada (mejor->peor),
+// priorizando a quienes no han ocupado ya ese rol (historySet) para repartir con justicia.
+function pickFromEdge(orderedIds, count, fromEnd, historySet){
+  const seq = fromEnd ? orderedIds.slice().reverse() : orderedIds.slice();
+  const primary = seq.filter(id=>!historySet.has(id));
+  const secondary = seq.filter(id=>historySet.has(id));
+  return primary.concat(secondary).slice(0, count);
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// Historial de rivales: mapa id -> Set(id de rivales ya enfrentados)
+function buildOpponentHistory(uptoRoundIndex){
+  const hist = {};
+  state.players.forEach(p=>hist[p.id]=new Set());
+  const rounds = uptoRoundIndex===undefined ? state.rounds : state.rounds.slice(0, uptoRoundIndex);
+  rounds.forEach(r=>{
+    r.pods.forEach(pod=>{
+      pod.playerIds.forEach(a=>{
+        pod.playerIds.forEach(b=>{
+          if(a!==b) hist[a].add(b);
+        });
+      });
+    });
+  });
+  return hist;
+}
+
+function buildByeHistory(){
+  const set = new Set();
+  state.rounds.forEach(r=>r.pods.forEach(pod=>{
+    if(pod.result && pod.result.type==='bye') set.add(pod.playerIds[0]);
+  }));
+  return set;
+}
+
+function generateRound(){
+  const active = state.players.filter(p=>!p.dropped);
+  if(active.length < 3){
+    toast('Se necesitan al menos 3 jugadores activos');
+    return;
+  }
+  const groups = solveGroups(active.length); // {sizes:[4,4,3,...], byeCount}
+  const isFirstRound = state.rounds.length === 0;
+  const standings = computeStandings();
+  const standingRank = {};
+  standings.forEach((s,i)=>standingRank[s.id]=i);
+  const policyLow = isFirstRound || state.config.shortPodPolicy==='low';
+
+  let ordered;
+  if(isFirstRound){
+    ordered = shuffle(active).map(p=>p.id);
+  }else{
+    // orden por clasificación actual (mejor primero)
+    ordered = active.map(p=>p.id).sort((a,b)=> standingRank[a]-standingRank[b]);
+  }
+
+  const pods = [];
+  let pool = ordered.slice();
+
+  // 1) repartir byes (si hacen falta) — nunca se juegan mesas de 5, el sobrante descansa
+  if(groups.byeCount > 0){
+    const byeHistory = buildByeHistory();
+    const byePlayers = pickFromEdge(pool, groups.byeCount, policyLow, byeHistory);
+    byePlayers.forEach(pid=>{
+      pods.push({id: uid(), playerIds:[pid], size:1, result:{type:'bye'}, kills:{}});
+    });
+    pool = pool.filter(id=>!byePlayers.includes(id));
+  }
+
+  // 2) separar quién ocupa la mesa corta (3), si existe
+  const sizes = groups.sizes.slice().sort((a,b)=>b-a); // 4s primero, 3 al final
+  let poolForShort = [];
+  if(sizes.length && sizes[sizes.length-1] === 3){
+    const shortSize = 3;
+    poolForShort = pickFromEdge(pool, shortSize, policyLow, new Set());
+    pool = pool.filter(id=>!poolForShort.includes(id));
+  }
+
+  // 3) construir mesas de 4 evitando repetir rivales (greedy)
+  const hist = buildOpponentHistory();
+  const remaining = pool.slice();
+  const fourSizes = sizes.filter(s=>s===4);
+  fourSizes.forEach(()=>{
+    const pod = [];
+    pod.push(remaining.shift());
+    while(pod.length < 4 && remaining.length){
+      let idx = remaining.findIndex(cand => !pod.some(m=>hist[m] && hist[m].has(cand)));
+      if(idx === -1) idx = 0; // si no hay opción sin repetir, aceptar repetición
+      pod.push(remaining.splice(idx,1)[0]);
+    }
+    pods.push({id: uid(), playerIds: pod, size: pod.length, result: null, kills:{}});
+  });
+
+  if(poolForShort.length){
+    pods.push({id: uid(), playerIds: poolForShort, size: poolForShort.length, result:null, kills:{}});
+  }
+  // seguridad: si sobrara alguien por redondeos, repartir al final
+  remaining.forEach(id=>{
+    const target = pods.filter(p=>p.result===null).pop();
+    if(target) target.playerIds.push(id);
+  });
+
+  state.rounds.push({pods});
+  currentRoundView = state.rounds.length - 1;
+  save();
+  renderRound();
+  toast('Ronda '+state.rounds.length+' generada');
+}
+
+function undoLastRound(){
+  if(!state.rounds.length) return;
+  if(!confirm('¿Deshacer la última ronda? Se perderán sus resultados.')) return;
+  state.rounds.pop();
+  currentRoundView = Math.max(0, state.rounds.length-1);
+  save();
+  renderRound();
+}
+
+function currentRoundUnfinished(){
+  if(!state.rounds.length) return false;
+  const r = state.rounds[state.rounds.length-1];
+  return r.pods.some(p=>!p.result);
+}
+
+document.getElementById('generateRoundBtn').addEventListener('click', ()=>{
+  if(currentRoundUnfinished()){
+    if(!confirm('La ronda actual tiene mesas sin resultado. ¿Generar otra ronda igualmente?')) return;
+  }
+  generateRound();
+});
+document.getElementById('undoRoundBtn').addEventListener('click', undoLastRound);
+document.getElementById('prevRoundBtn').addEventListener('click', ()=>{
+  if(currentRoundView>0){currentRoundView--; renderRound();}
+});
+document.getElementById('nextRoundBtn').addEventListener('click', ()=>{
+  if(currentRoundView < state.rounds.length-1){currentRoundView++; renderRound();}
+});
+
+function playerName(id){
+  const p = state.players.find(p=>p.id===id);
+  return p ? p.name : '???';
+}
+
+function setResult(roundIdx, podId, result){
+  const round = state.rounds[roundIdx];
+  const pod = round.pods.find(p=>p.id===podId);
+  pod.result = result;
+  if(!pod.kills) pod.kills = {};
+  save();
+  renderRound();
+}
+function resetPodResult(roundIdx, podId){
+  const round = state.rounds[roundIdx];
+  const pod = round.pods.find(p=>p.id===podId);
+  pod.result = null;
+  save();
+  renderRound();
+}
+function setKills(roundIdx, podId, pid, val){
+  const round = state.rounds[roundIdx];
+  const pod = round.pods.find(p=>p.id===podId);
+  if(!pod.kills) pod.kills = {};
+  const n = Math.max(0, parseInt(val,10)||0);
+  pod.kills[pid] = n;
+  save();
+}
+
+function positionPoints(size, rank){
+  const table = (state.config.positionPoints && state.config.positionPoints[size]) || [];
+  return table[rank-1] !== undefined ? table[rank-1] : 0;
+}
+
+function savePlacement(roundIdx, podId){
+  const round = state.rounds[roundIdx];
+  const pod = round.pods.find(p=>p.id===podId);
+  const positions = {};
+  const used = new Set();
+  for(const pid of pod.playerIds){
+    const sel = document.getElementById('sel_'+podId+'_'+pid);
+    const val = parseInt(sel.value,10);
+    if(!val){ toast('Falta asignar posición a algún jugador'); return; }
+    if(used.has(val)){ toast('Hay dos jugadores con la misma posición'); return; }
+    used.add(val);
+    positions[pid] = val;
+  }
+  setResult(roundIdx, podId, {type:'placement', positions});
+}
+
+function renderRound(){
+  const container = document.getElementById('podsContainer');
+  container.innerHTML = '';
+  document.getElementById('roundNumLabel').textContent = state.rounds.length ? (currentRoundView+1) : '-';
+  document.getElementById('roundHint').textContent = state.rounds.length===0
+    ? 'Todavía no se ha generado ninguna ronda.'
+    : (currentRoundUnfinished() && currentRoundView===state.rounds.length-1 ? 'Faltan resultados por registrar en esta ronda.' : 'Ronda completa.');
+
+  if(!state.rounds.length) return;
+  const round = state.rounds[currentRoundView];
+
+  round.pods.forEach((pod, i)=>{
+    const div = document.createElement('div');
+    const isBye = pod.result && pod.result.type==='bye';
+    div.className = 'pod' + (pod.result ? ' done':'');
+
+    if(isBye){
+      div.innerHTML = `
+        <div class="pod-head"><b>Mesa ${i+1} · Bye</b></div>
+        <div class="seat"><span>${escapeHtml(playerName(pod.playerIds[0]))}</span><span class="muted">Descansa esta ronda (recibe puntos de bye)</span></div>
+      `;
+      container.appendChild(div);
+      return;
+    }
+
+    let seatsHtml = pod.playerIds.map(pid=>{
+      let badge = '';
+      let control = '';
+      if(pod.result && pod.result.type==='placement'){
+        const rank = pod.result.positions[pid];
+        const pts = positionPoints(pod.size, rank);
+        const label = rank===1 ? `🏆 1º` : (rank+'º');
+        badge = `<span class="${rank===1?'winner-badge':'draw-badge'}">${label} · +${pts}pts</span>`;
+      }else if(pod.result && pod.result.type==='draw'){
+        badge = '<span class="draw-badge">Empate</span>';
+      }else if(!pod.result){
+        let options = '<option value="">Posición…</option>';
+        for(let r=1;r<=pod.size;r++) options += `<option value="${r}">${r}º</option>`;
+        control = `<select id="sel_${pod.id}_${pid}">${options}</select>`;
+      }
+      const killsVal = (pod.kills && pod.kills[pid]) || 0;
+      const killsInput = pod.result ? `<span class="muted" style="font-size:.72rem;">muertes</span> <input type="number" min="0" max="${pod.size-1}" value="${killsVal}" style="width:52px;" onchange="setKills(${currentRoundView},'${pod.id}','${pid}',this.value)">` : '';
+      return `<div class="seat">
+        <span>${escapeHtml(playerName(pid))}</span>
+        <span class="row">${killsInput}${badge}${control}</span>
+      </div>`;
+    }).join('');
+
+    div.innerHTML = `
+      <div class="pod-head">
+        <b>Mesa ${i+1} · ${pod.size} jugadores</b>
+        ${pod.result ? `<button class="btn secondary small" onclick="resetPodResult(${currentRoundView},'${pod.id}')">Corregir</button>` : ''}
+      </div>
+      ${seatsHtml}
+      ${!pod.result ? `<div class="row" style="margin-top:8px;">
+          <button class="btn gold small" onclick="savePlacement(${currentRoundView},'${pod.id}')">Guardar posiciones</button>
+          <button class="btn secondary small" onclick="setResult(${currentRoundView},'${pod.id}',{type:'draw'})">Marcar mesa como empate</button>
+        </div>` : ''}
+    `;
+    container.appendChild(div);
+  });
+}
+
+/* ==========================================================
+   CLASIFICACIÓN Y DESEMPATES
+   ========================================================== */
+function computeStandings(uptoRoundIndex){
+  const rounds = uptoRoundIndex===undefined ? state.rounds : state.rounds.slice(0, uptoRoundIndex);
+  const cfg = state.config;
+  const data = {};
+  state.players.forEach(p=>{
+    data[p.id] = {id:p.id, name:p.name, points:0, wins:0, draws:0, losses:0, kills:0, games:0, opponents:[]};
+  });
+
+  rounds.forEach(round=>{
+    round.pods.forEach(pod=>{
+      if(!pod.result) return;
+      pod.playerIds.forEach(pid=>{
+        if(!data[pid]) return;
+        data[pid].games++;
+        // registrar rivales (todos los demás de la mesa)
+        pod.playerIds.forEach(other=>{ if(other!==pid) data[pid].opponents.push(other); });
+        if(pod.result.type==='bye'){
+          data[pid].points += cfg.byePts;
+        }else if(pod.result.type==='draw'){
+          data[pid].points += cfg.drawPts;
+          data[pid].draws++;
+        }else if(pod.result.type==='placement'){
+          const rank = pod.result.positions[pid];
+          data[pid].points += positionPoints(pod.size, rank);
+          if(rank===1) data[pid].wins++; else data[pid].losses++;
+        }else if(pod.result.type==='win'){ // compatibilidad con torneos antiguos
+          if(pod.result.winnerId===pid){
+            data[pid].points += cfg.winPts;
+            data[pid].wins++;
+          }else{
+            data[pid].points += cfg.lossPts;
+            data[pid].losses++;
+          }
+        }
+        // puntos por muertes: se suman al total y se contabilizan aparte
+        const kills = (pod.kills && pod.kills[pid]) || 0;
+        if(kills){
+          data[pid].kills += kills;
+          data[pid].points += kills * (cfg.killPts||0);
+        }
+      });
+    });
+  });
+
+  // win% individual (para OWP), con suelo del 33% como en MTG
+  const winPct = {};
+  Object.values(data).forEach(d=>{
+    const wp = d.games ? (d.wins + d.draws*0.5)/d.games : 0;
+    winPct[d.id] = Math.max(wp, 1/3);
+  });
+
+  Object.values(data).forEach(d=>{
+    d.owp = d.opponents.length ? d.opponents.reduce((s,o)=>s+winPct[o],0)/d.opponents.length : 0;
+  });
+  Object.values(data).forEach(d=>{
+    d.oowp = d.opponents.length ? d.opponents.reduce((s,o)=>s+data[o].owp,0)/d.opponents.length : 0;
+  });
+
+  return Object.values(data).sort((a,b)=>
+    b.points-a.points || b.owp-a.owp || b.wins-a.wins || b.oowp-a.oowp
+  );
+}
+
+function renderStandings(){
+  const tbody = document.querySelector('#standingsTable tbody');
+  tbody.innerHTML = '';
+  const standings = computeStandings();
+  const cutN = state.cutN;
+  standings.forEach((s,i)=>{
+    const tr = document.createElement('tr');
+    if(cutN && i===cutN) tr.classList.add('cutline');
+    tr.innerHTML = `<td>${i+1}</td><td>${escapeHtml(s.name)}</td><td>${s.points}</td><td>${s.wins}</td><td>${s.draws}</td><td>${s.losses}</td><td>${s.kills}</td><td>${(s.owp*100).toFixed(1)}</td><td>${(s.oowp*100).toFixed(1)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+document.getElementById('cutInput').addEventListener('input', e=>{
+  state.cutN = e.target.value ? parseInt(e.target.value,10) : null;
+  save();
+  renderStandings();
+});
+
+/* ==========================================================
+   CONFIGURACIÓN
+   ========================================================== */
+function renderPositionPointsInputs(){
+  [4,3].forEach(size=>{
+    const container = document.getElementById('posPts'+size);
+    container.innerHTML = '';
+    const arr = state.config.positionPoints[size];
+    arr.forEach((val, idx)=>{
+      const rank = idx+1;
+      const wrap = document.createElement('label');
+      wrap.className = 'field';
+      wrap.innerHTML = `${rank}º <input type="number" step="0.5" value="${val}" data-size="${size}" data-rank="${idx}" class="posPtsInput" style="width:70px;">`;
+      container.appendChild(wrap);
+    });
+  });
+  document.querySelectorAll('.posPtsInput').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const size = e.target.dataset.size;
+      const idx = parseInt(e.target.dataset.rank,10);
+      state.config.positionPoints[size][idx] = parseFloat(e.target.value)||0;
+      save();
+    });
+  });
+}
+
+function renderConfig(){
+  document.getElementById('cfgDraw').value = state.config.drawPts;
+  document.getElementById('cfgBye').value = state.config.byePts;
+  document.getElementById('cfgKill').value = state.config.killPts;
+  document.getElementById('cfgShortPod').value = state.config.shortPodPolicy;
+  if(state.cutN) document.getElementById('cutInput').value = state.cutN;
+  renderPositionPointsInputs();
+}
+['cfgDraw','cfgBye','cfgKill'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', e=>{
+    const map = {cfgDraw:'drawPts',cfgBye:'byePts',cfgKill:'killPts'};
+    state.config[map[id]] = parseFloat(e.target.value)||0;
+    save();
+  });
+});
+document.getElementById('cfgShortPod').addEventListener('change', e=>{
+  state.config.shortPodPolicy = e.target.value;
+  save();
+});
+
+/* ==========================================================
+   RELOJ (con ventana flotante para segunda pantalla)
+   ========================================================== */
+const IS_TIMER_POPUP = new URLSearchParams(location.search).get('popup') === 'timer';
+if(IS_TIMER_POPUP) document.body.classList.add('popup-mode');
+
+const TIMER_KEY = 'mm_timer_v1';
+function timerDefault(){ return {durationMs:50*60000, remainingMs:50*60000, endTime:null, running:false}; }
+function timerLoad(){
+  try{
+    const raw = localStorage.getItem(TIMER_KEY);
+    return raw ? JSON.parse(raw) : timerDefault();
+  }catch(e){ return timerDefault(); }
+}
+function timerSave(t){ localStorage.setItem(TIMER_KEY, JSON.stringify(t)); }
+function timerFormat(ms){
+  if(ms < 0) ms = 0;
+  const totalSec = Math.round(ms/1000);
+  const m = Math.floor(totalSec/60);
+  const s = totalSec%60;
+  return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function timerRemaining(t){
+  return (t.running && t.endTime) ? (t.endTime - Date.now()) : t.remainingMs;
+}
+function timerTick(){
+  const t = timerLoad();
+  const remaining = timerRemaining(t);
+  const text = timerFormat(remaining);
+  const disp = document.getElementById('timerDisplay');
+  if(disp) disp.textContent = text;
+  const pop = document.getElementById('popupClock');
+  if(pop){
+    pop.textContent = text;
+    pop.style.color = remaining <= 60000 ? '#f87171' : '#d4af5a';
+  }
+}
+setInterval(timerTick, 250);
+timerTick();
+
+if(!IS_TIMER_POPUP){
+  document.getElementById('timerSetBtn').addEventListener('click', ()=>{
+    const mins = parseFloat(document.getElementById('timerMinutes').value) || 50;
+    timerSave({durationMs: mins*60000, remainingMs: mins*60000, endTime:null, running:false});
+    timerTick();
+  });
+  document.getElementById('timerStartBtn').addEventListener('click', ()=>{
+    const t = timerLoad();
+    if(!t.running){
+      t.endTime = Date.now() + t.remainingMs;
+      t.running = true;
+      timerSave(t);
+    }
+  });
+  document.getElementById('timerPauseBtn').addEventListener('click', ()=>{
+    const t = timerLoad();
+    if(t.running){
+      t.remainingMs = t.endTime - Date.now();
+      t.running = false;
+      t.endTime = null;
+      timerSave(t);
+    }
+  });
+  document.getElementById('timerResetBtn').addEventListener('click', ()=>{
+    const t = timerLoad();
+    t.remainingMs = t.durationMs;
+    t.running = false;
+    t.endTime = null;
+    timerSave(t);
+    timerTick();
+  });
+  document.getElementById('timerPopupBtn').addEventListener('click', ()=>{
+    window.open(location.pathname + '?popup=timer', 'mm_timer_popup', 'width=900,height=500');
+  });
+}
+
+/* ==========================================================
+   EXPORTAR / IMPORTAR / RESET
+   ========================================================== */
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'torneo-edh-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  document.getElementById('fileImport').click();
+});
+document.getElementById('fileImport').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    try{
+      const parsed = JSON.parse(ev.target.result);
+      state = Object.assign(defaultState(), parsed);
+      state.config = Object.assign(defaultState().config, parsed.config||{});
+      currentRoundView = state.rounds.length ? state.rounds.length-1 : 0;
+      save();
+      renderAll();
+      toast('Torneo importado');
+    }catch(err){
+      toast('Archivo no válido');
+    }
+  };
+  reader.readAsText(file);
+});
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(!confirm('Esto borrará jugadores, rondas y configuración. ¿Continuar?')) return;
+  state = defaultState();
+  currentRoundView = 0;
+  save();
+  renderAll();
+});
+
+/* ==========================================================
+   INIT
+   ========================================================== */
+function renderAll(){
+  renderPlayers();
+  renderRound();
+  renderStandings();
+  renderConfig();
+}
+renderAll();
+</script>
+</body>
+</html>
